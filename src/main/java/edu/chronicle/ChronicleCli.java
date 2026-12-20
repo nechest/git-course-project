@@ -24,27 +24,24 @@ public final class ChronicleCli {
         Path path = Path.of(System.getProperty("chronicle.file", "journal.txt"));
         Journal journal = new Journal(path, Clock.systemUTC());
         switch (args[0]) {
-            case "add":
-                if (args.length < 2) {
-                    throw new IllegalArgumentException("add requires text.");
-                }
-                journal.add(String.join(" ", java.util.Arrays.copyOfRange(args, 1, args.length)));
-                System.out.println("Entry added.");
-                break;
             case "list":
-                if (args.length != 1) {
-                    throw new IllegalArgumentException("list takes no arguments.");
+                if (args.length == 1) {
+                    journal.list().forEach(System.out::println);
+                    break;
                 }
-                journal.list().forEach(System.out::println);
-                break;
-            case "search":
-                if (args.length != 2) {
-                    throw new IllegalArgumentException("search requires one ISO date.");
+                if (args.length != 3 || !"--limit".equals(args[1])) {
+                    throw new IllegalArgumentException("Usage: list [--limit N]");
                 }
-                journal.search(LocalDate.parse(args[1])).forEach(System.out::println);
+
+                int limit;
+                try {
+                    limit = Integer.parseInt(args[2]);
+                } catch (NumberFormatException e) {
+                    throw new IllegalArgumentException("--limit must be a positive integer.");
+                }
+
+                journal.list(limit).forEach(System.out::println);
                 break;
-            default:
-                throw new IllegalArgumentException("Unknown command: " + args[0]);
         }
     }
 }
