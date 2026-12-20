@@ -42,6 +42,14 @@ public final class ChronicleCli {
 
                 journal.list(limit).forEach(System.out::println);
                 break;
+            case "search":
+                if (args.length != 2) {
+                    throw new IllegalArgumentException("search requires one ISO date.");
+                }
+                journal.search(LocalDate.parse(args[1])).forEach(System.out::println);
+                break;
+            default:
+                throw new IllegalArgumentException("Unknown command: " + args[0]);
         }
     }
 }
